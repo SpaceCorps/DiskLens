@@ -1,15 +1,15 @@
-# DiskLens
+# DiskLens: disk space analyzer for the terminal and desktop, in Rust
 
 [![CI](https://github.com/SpaceCorps/DiskLens/actions/workflows/ci.yml/badge.svg)](https://github.com/SpaceCorps/DiskLens/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-edition%202024-orange.svg)](https://www.rust-lang.org)
-[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg)]()
+![Platforms: macOS, Linux, Windows](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg)
 
-> High-speed disk space visualizer and native file explorer built in Rust with real-time percentage fill gauges.
+**DiskLens shows which folders are filling your disk.** It scans a folder in parallel and draws a color-coded bar for each entry: its share of the whole drive and of the folder it sits in. Use it to find old build caches, `node_modules` and `target` directories, large repositories and forgotten downloads.
 
-Easily find the culprit directories silently swallowing your hard drive. Instead of guessing which repository, build cache, or dependencies folder is eating your storage, **DiskLens** displays real-time, color-coded fill bars showing exactly what percentage of your whole disk each folder consumes.
+One binary holds both a **terminal command** with JSON output and a **native desktop file explorer** (`--gui`).
 
-Operates as a **blazingly fast terminal CLI** by default, with an optional **native desktop GUI**.
+[Install](#download--installation) · [Use the CLI](#how-to-use-the-cli) · [Use the desktop app](#how-to-use-the-desktop-app) · [Shortcuts](#keyboard-shortcuts-desktop-gui)
 
 ---
 
@@ -26,11 +26,11 @@ Operates as a **blazingly fast terminal CLI** by default, with an optional **nat
   - **Light (< 0.2% of disk)**: Mint Emerald (`#10B981`)
 - **Fast Parallel Traversal Engine:**
   - Powered by `rayon` parallel iterators across all CPU cores and `libc::statvfs` block metrics.
-  - Terminal scan completes in tens of milliseconds without loading any window manager or GPU stack.
-  - In GUI mode, child items enumerate immediately (< 1 ms) while subdirectory sizes stream back asynchronously.
-  - In-memory cache for instant navigation back and forth.
+  - The terminal scan loads no window manager or GPU stack.
+  - In GUI mode, child items are listed first while subdirectory sizes stream back asynchronously.
+  - In-memory cache for quick navigation back and forth.
 - **Standalone Terminal CLI & Desktop GUI:**
-  - Run directly in your terminal for instant disk breakdowns with ASCII fill bars.
+  - Run directly in your terminal for disk breakdowns with ASCII fill bars.
   - Pipe structured JSON output to scripts or terminal workflows (`--json`).
   - Pass `--gui` when you want the full native desktop file explorer window.
 - **Desktop File Explorer:**
@@ -56,14 +56,14 @@ DiskLens is distributed as a single unified executable that powers both the **Te
 
 ### Option 1: Pre-Built Binaries (GitHub Releases)
 
-Standalone pre-compiled binaries are published on the [GitHub Releases Page](https://github.com/SpaceCorps/DiskLens/releases).
+Prebuilt binaries for Apple silicon Macs and x86_64 Linux are published on the [GitHub Releases Page](https://github.com/SpaceCorps/DiskLens/releases).
 
 | Platform | Architecture | Binary Package | Mode Included |
 | :--- | :--- | :--- | :--- |
 | **macOS** | Apple Silicon (M1/M2/M3/M4) | [`disklens-v0.1.0-aarch64-apple-darwin.tar.gz`](https://github.com/SpaceCorps/DiskLens/releases/latest) | CLI + Desktop GUI |
-| **macOS** | Intel (x86_64) | [`disklens-v0.1.0-x86_64-apple-darwin.tar.gz`](https://github.com/SpaceCorps/DiskLens/releases/latest) | CLI + Desktop GUI |
 | **Linux** | x86_64 (glibc) | [`disklens-v0.1.0-x86_64-unknown-linux-gnu.tar.gz`](https://github.com/SpaceCorps/DiskLens/releases/latest) | CLI + Desktop GUI |
-| **Windows** | x86_64 | [`disklens-v0.1.0-x86_64-pc-windows-msvc.zip`](https://github.com/SpaceCorps/DiskLens/releases/latest) | CLI + Desktop GUI |
+
+On macOS Intel, Windows and other platforms, [install with Cargo](#option-2-install-via-cargo).
 
 #### Quick Install to Terminal (macOS & Linux)
 
@@ -95,7 +95,7 @@ cargo install --path .
 
 ## How to Use the CLI
 
-When called in a terminal, `disklens` runs the fast parallel scanner with zero GUI overhead:
+When called in a terminal, `disklens` runs the parallel scanner without starting the GUI:
 
 ```bash
 # Scan current directory
@@ -119,7 +119,7 @@ Example CLI Output:
 ```
 DiskLens v0.1.0 · SpaceCorps
 Volume: Macintosh HD [apfs] · 926.35 GB Total · 564.03 GB Free (39.1% used)
-Target: /Users/rorychatt/git/spacecorps (178.04 GB · 19.22% of disk)
+Target: /Users/you/git/spacecorps (178.04 GB · 19.22% of disk)
 
 FILL GAUGE               DISK %    DIR %        SIZE     ITEMS  NAME
 ────────────────────────────────────────────────────────────────────────────────────
@@ -220,6 +220,16 @@ src/
     ├── trash_modal.rs # Safe deletion confirmation modal
     └── theme.rs       # SpaceCorps aesthetic palette and custom painter widgets
 ```
+
+---
+
+## Related projects
+
+- [rux](https://github.com/SpaceCorps/rux): one tool for Rust toolchains, builds and disk use
+- [Storage CLI](https://github.com/SpaceCorps/Storage-Cli): upload files to Azure Blob Storage
+- [Space3d](https://github.com/SpaceCorps/Space3d): cross-platform 3D game engine in Rust
+
+Built by [SpaceCorps](https://spacecorps.tech). More projects: [github.com/SpaceCorps](https://github.com/SpaceCorps).
 
 ---
 
