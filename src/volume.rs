@@ -1,5 +1,3 @@
-use std::ffi::CString;
-use std::mem::MaybeUninit;
 use std::path::{Path, PathBuf};
 use sysinfo::Disks;
 
@@ -61,7 +59,7 @@ impl VolumeManager {
 
         for disk in self.disks.list() {
             let mount = disk.mount_point();
-            if canonical.starts_with(mount) {
+            if canonical.starts_with(mount) || (cfg!(windows) && path.starts_with(mount)) {
                 let len = mount.as_os_str().len();
                 if len >= best_len {
                     best_len = len;
@@ -110,16 +108,32 @@ impl VolumeManager {
     }
 }
 
+#[cfg(not(unix))]
+fn get_statvfs_info(_path: &Path) -> Option<VolumeInfo> {
+    // Use the capacity and available space reported by sysinfo.
+    None
+}
+
+#[cfg(unix)]
 fn get_statvfs_info(path: &Path) -> Option<VolumeInfo> {
+    use std::ffi::CString;
+    use std::mem::MaybeUninit;
+
     let path_str = path.to_str()?;
     let c_path = CString::new(path_str).ok()?;
 
     let mut stat = MaybeUninit::<libc::statvfs>::uninit();
     if unsafe { libc::statvfs(c_path.as_ptr(), stat.as_mut_ptr()) } == 0 {
         let stat = unsafe { stat.assume_init() };
-        let block_size = stat.f_frsize;
-        let total = stat.f_blocks as u64 * block_size;
-        let available = stat.f_bavail as u64 * block_size;
+        // The platform types differ between Linux and macOS.
+        #[allow(clippy::unnecessary_cast)]
+        let (blocks, available_blocks, block_size) = (
+            stat.f_blocks as u64,
+            stat.f_bavail as u64,
+            stat.f_frsize as u64,
+        );
+        let total = blocks * block_size;
+        let available = available_blocks * block_size;
         let used = total.saturating_sub(available);
 
         Some(VolumeInfo {
